@@ -1,0 +1,6 @@
+.cache/
+output/
+.kite_session.json
+__pycache__/
+.pytest_cache/
+.env
