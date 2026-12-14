@@ -68,6 +68,55 @@ because intraday IV jumps and expiry gamma aren't modelled. Remove them and the 
 - The only positive result is rare (one trade every 3–5 days), held 5–10 minutes, and modelled. It averages
   Rs 150–250 a day on Rs 50k. Drawdowns reach half the capital, and the profit depends on a handful of event days.
 - **No version reached Rs 1,000 on more than about 10% of days.**
+- Candle-pattern confirmations (section 4), including three greens with one red in an uptrend, lose
+  money in every combination tested.
+
+## 4. Candle-pattern confirmations with a +Rs 1,000 / −Rs 1,000 bracket (`patterns.py`)
+Question: does a confirmation pattern such as "three green candles in an uptrend with one red in the middle"
+work if every trade books +Rs 1,000 net or cuts at −Rs 1,000 net (30-minute time limit)?
+Setup: 2021–2026, ATM weekly option, 1, 2 or 3 lots, entries 09:30–15:00, one position at a time, full
+costs plus 0.25 points of slippage a side. Uptrend means close above the 20-candle EMA, and that EMA rising.
+Downtrend setups are mirrored and buy PEs. If both the target and the stop fall within the same minute, the
+stop is assumed first.
+
+Patterns:
+- **GGRG**: green, green, a smaller red that holds above the first green's open, then a green closing above
+  the 2nd green.
+- **GRGG**: the red second.
+- **no_trend_GGRG**: GGRG without the trend filter, as a control.
+- **rising_three**: a big candle, 1–3 small candles inside it, then a break of its high.
+- **three_soldiers**: three strong greens, each closing higher.
+- **pullback_resume**: 2–3 reds, then a green closing above the last red's high.
+- **engulfing**: a red candle, then a green whose body engulfs it.
+- **inside_break**: an inside bar, then a close beyond the mother bar.
+
+| TF | Pattern | Trades/day (1 lot) | Target / stop hit (1 lot) | Avg Rs per trade, 1 / 2 / 3 lots | Avg Rs per day, 1 / 2 / 3 lots | Losing years |
+|---|---|---|---|---|---|---|
+| 1m | user_GGRG | 5.2 | 27% / 29% | -70 / -126 / -174 | -370 / -796 / -1,190 | 5–6 of 6 |
+| 1m | user_GRGG | 6.1 | 27% / 30% | -77 / -141 / -192 | -473 / -1,070 / -1,584 | 6–6 of 6 |
+| 1m | no_trend_GGRG | 6.0 | 27% / 30% | -67 / -131 / -174 | -404 / -966 / -1,415 | 6–6 of 6 |
+| 1m | rising_three | 2.2 | 25% / 28% | -87 / -149 / -181 | -193 / -354 / -444 | 6–6 of 6 |
+| 1m | three_soldiers | 3.8 | 29% / 31% | -52 / -118 / -162 | -194 / -517 / -749 | 6–6 of 6 |
+| 1m | pullback_resume | 6.7 | 28% / 29% | -61 / -113 / -154 | -406 / -958 / -1,464 | 6–6 of 6 |
+| 1m | engulfing | 8.7 | 28% / 29% | -58 / -115 / -161 | -506 / -1,374 / -2,302 | 6–6 of 6 |
+| 1m | inside_break | 6.4 | 28% / 30% | -70 / -122 / -164 | -443 / -964 / -1,445 | 6–6 of 6 |
+| 5m | user_GGRG | 1.6 | 27% / 28% | -53 / -117 / -147 | -84 / -191 / -242 | 6–6 of 6 |
+| 5m | user_GRGG | 2.0 | 26% / 30% | -98 / -161 / -208 | -193 / -329 / -433 | 6–6 of 6 |
+| 5m | no_trend_GGRG | 1.9 | 26% / 28% | -65 / -134 / -167 | -122 / -257 / -324 | 6–6 of 6 |
+| 5m | rising_three | 0.4 | 25% / 26% | -76 / -151 / -257 | -29 / -58 / -100 | 5–6 of 6 |
+| 5m | three_soldiers | 0.5 | 27% / 32% | -87 / -145 / -227 | -46 / -80 / -130 | 6–6 of 6 |
+| 5m | pullback_resume | 1.9 | 26% / 27% | -58 / -94 / -140 | -107 / -186 / -282 | 5–6 of 6 |
+| 5m | engulfing | 3.5 | 27% / 27% | -50 / -96 / -132 | -174 / -375 / -550 | 6–6 of 6 |
+| 5m | inside_break | 1.8 | 26% / 30% | -81 / -131 / -162 | -149 / -254 / -320 | 6–6 of 6 |
+
+**All 48 combinations lose money**. The best is −Rs 50 a trade. Every pattern loses in 5–6 of the 6 years,
+on 1-minute and 5-minute candles alike. Adding the trend filter changes nothing: GGRG and no_trend_GGRG lose
+the same. More lots make it worse, because the stop then sits only 5–8 option points away and gets hit first
+more often (stop 52–61% vs target 38–42%).
+
+Why: a symmetric ±Rs 1,000 bracket only makes money if the pattern wins more than about 50% of the time,
+plus enough extra to cover costs, theta and the spread. None of these patterns shifts the odds at all:
+target and stop hits come out close to even before costs.
 
 ## Files
 - `load.py`: 1-minute loader
@@ -76,5 +125,7 @@ because intraday IV jumps and expiry gamma aren't modelled. Remove them and the 
 - `option_model.py`: Black-Scholes weekly pricing
 - `walkforward.py`: option backtest
 - `calib/`: real Kite option prices used for the model check
+
+- `patterns.py`: candle-pattern confirmations with a ±Rs 1,000 bracket
 
 Research only, not investment advice.
