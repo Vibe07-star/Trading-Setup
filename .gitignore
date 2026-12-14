@@ -2,3 +2,4 @@ __pycache__/
 *.pyc
 screener/cache/
 screener/logs/
+weekly/logs/
