@@ -52,3 +52,40 @@ Open on 11 Dec: LT (3–4 month call, +5.9%), MOTILALOFS (+2.7%). Waiting for th
 - **The full calls go to the paid group.** Free posts often say "Target & SL in premium community". Those
   posts can't be tested and are skipped.
 - Two months and 68 trades is too short a period to tell skill from a rising market.
+
+## How the channel picks its stocks (`analyze_calls.py`, `replicate_screen.py`)
+Each call is compared with every liquid NSE stock (turnover >= Rs 5 cr a day, about 1,200 names) on the
+same day. Only data up to the previous close is used, plus how far the stock was up when the post went out.
+
+| Trait at the call | Median call | Market percentile |
+|---|---|---|
+| Up on the day when called (called price / previous close) | +1.8% (93% of calls were up) | 83 |
+| 5-day / 20-day return before the call | +3.3% / +5.6% | 79 / 75 |
+| Above the 20-DMA / 50-DMA / 200-DMA | 93% / 70% / 69% of calls | 78 / 77 / 71 |
+| Distance below the 52-week high | −11% (only 16% within 5%) | 79 |
+| Average daily range over 14 days (volatility) | 3.2% | **33**: calmer than most |
+| Turnover rank | about 171 | 86 |
+| Previous-day volume vs its 20-day average, delivery % | 1.06x, 48% | 74, 54: no clear signal |
+
+The pattern: a liquid large or midcap in a sector the channel is pushing (IT, defence, financials, pharma).
+The stock is in a short-term uptrend but not at a new high, and it has a calm daily range. The call goes out
+between 09:15 and 11:00, after the stock has opened about +0.5% and run to about +1.8%. The called price sits
+mid-range for the day. The target is a median +1.9% away, about two-thirds of a normal day's range. A stop is
+given in 16 of 73 calls. "Breakout" wording appears in only 3 calls; most say "potential X", "ready for X" or
+"if cross X".
+
+### Does the selection add anything?
+- **A rule can't copy it.** Buying any top-300 stock as it rises 1.5% intraday, with a +2% target, a −3% stop
+  and a 3-day exit, lost 0.4–0.5% a trade over the past year. Adding the profile above as a filter made it worse
+  (−0.6%), and the filter caught only 14% of the channel's actual calls. The picks look like discretionary chart
+  reading, not a screen.
+- **The picks beat the market average, but not the typical stock.** Each call was compared with the stocks that
+  touched the same % move that day, using the call's own target, stop and horizon. The calls beat those stocks
+  by +0.96% a trade on average (t = 3.9, 65 calls). About half of that comes from choosing calm stocks.
+  Against stocks with similar volatility and liquidity, the edge drops to **+0.46% a trade (t = 1.9)**, which is
+  borderline. The typical pick also does *worse* than the median comparable stock (38th percentile). The pick wins
+  on the average only by avoiding the worst losers.
+- That is a small, unproven edge: two months of data, 65 calls, and about 31% of post IDs missing from the
+  public feed.
+- Outcome splits (small samples): calls above the 50-DMA averaged +0.44% vs −0.03% below it. Calls after a
+  volume surge the previous day (>1.5x) averaged −0.15% vs +0.48% otherwise.
